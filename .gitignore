@@ -1,0 +1,4 @@
+# Certificates and secrets
+certs/
+*.key
+*.crt

@@ -8,6 +8,7 @@ import (
 
 	"github.com/GeorgeVictorov/unary-grpc-example/server/protofiles/greetpb"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 )
 
 type server struct{}
@@ -33,6 +34,10 @@ func (s server) Greet(ctx context.Context, req *greetpb.GreetRequest) (*greetpb.
 }
 
 func main() {
+	creds, err := credentials.NewServerTLSFromFile("certs/server.crt", "certs/server.key")
+	if err != nil {
+		panic(err)
+	}
 	listener, err := net.Listen("tcp", "localhost:8080")
 
 	if err != nil {
@@ -41,7 +46,7 @@ func main() {
 
 	fmt.Println("starting server")
 
-	s := grpc.NewServer()
+	s := grpc.NewServer(grpc.Creds(creds))
 	greetpb.RegisterGreetServiceServer(s, server{})
 
 	if err := s.Serve(listener); err != nil {

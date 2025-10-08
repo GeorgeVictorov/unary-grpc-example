@@ -6,10 +6,15 @@ import (
 
 	"github.com/GeorgeVictorov/unary-grpc-example/client/protofiles/greetpb"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 )
 
 func main() {
-	cc, err := grpc.Dial("localhost:8080", grpc.WithInsecure())
+	creds, err := credentials.NewClientTLSFromFile("certs/server.crt", "localhost")
+	if err != nil {
+		panic(err)
+	}
+	cc, err := grpc.Dial("localhost:8080", grpc.WithTransportCredentials(creds))
 
 	if err != nil {
 		panic(err)
