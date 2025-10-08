@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package protofiles;
+option go_package = "protofiles/greetpb";
+
+service GreetService {
+  rpc Greet(GreetRequest) returns (GreetResponse) {}
+}
+
+message GreetRequest {
+  string countryCode = 1;
+  string userName = 2;
+}
+
+message GreetResponse {
+  string result = 1;
+}
