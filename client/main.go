@@ -14,7 +14,7 @@ var (
 
 	retryPolicy = `{
             "methodConfig": [{
-                "name": [{"service": "greetpb.GreetService"}],
+                "name": [{"service": "protofiles.GreetService"}],
 
                 "retryPolicy": {
                     "MaxAttempts": 4,
@@ -59,8 +59,8 @@ func getGreeting(name string, countryCode string, c greetpb.GreetServiceClient) 
 	})
 
 	if err != nil {
-		log.Println("error: ", err)
-		panic(err)
+		log.Printf("[-] Error calling Greet for user=%s: %v", name, err)
+		return
 	}
 
 	log.Println(res.Result)
