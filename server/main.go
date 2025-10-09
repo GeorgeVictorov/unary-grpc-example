@@ -19,12 +19,11 @@ const ERROR_RATE = 0.3
 type server struct{}
 
 func (s server) Greet(ctx context.Context, req *greetpb.GreetRequest) (*greetpb.GreetResponse, error) {
-	log.Println("User name: ", req.UserName)
-	log.Println("Country code: ", req.CountryCode)
+	log.Printf("[+] Received request: user=%s, country=%s", req.UserName, req.CountryCode)
 
 	// sim an error with ERROR_RATE prob
 	if rand.Float32() < ERROR_RATE {
-		log.Println("an error occured")
+		log.Printf("[-] Simulated transient error for user=%s, country=%s", req.UserName, req.CountryCode)
 		return nil, status.Error(codes.Unavailable, "temporary unavailable, please retry")
 	}
 
