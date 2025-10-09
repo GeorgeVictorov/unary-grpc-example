@@ -4,18 +4,29 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math/rand/v2"
 	"net"
 
 	"github.com/GeorgeVictorov/unary-grpc-example/server/protofiles/greetpb"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/status"
 )
+
+const ERROR_RATE = 0.3
 
 type server struct{}
 
 func (s server) Greet(ctx context.Context, req *greetpb.GreetRequest) (*greetpb.GreetResponse, error) {
 	log.Println("User name: ", req.UserName)
 	log.Println("Country code: ", req.CountryCode)
+
+	// sim an error with ERROR_RATE prob
+	if rand.Float32() < ERROR_RATE {
+		log.Println("an error occured")
+		return nil, status.Error(codes.Unavailable, "temporary unavailable, please retry")
+	}
 
 	var greeting string
 
