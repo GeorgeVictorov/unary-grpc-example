@@ -9,12 +9,34 @@ import (
 	"google.golang.org/grpc/credentials"
 )
 
+var (
+	addr = "localhost:8080"
+
+	retryPolicy = `{
+            "methodConfig": [{
+                "name": [{"service": "greetpb.GreetService"}],
+
+                "retryPolicy": {
+                    "MaxAttempts": 4,
+                    "InitialBackoff": ".01s",
+                    "MaxBackoff": ".01s",
+                    "BackoffMultiplier": 1.0,
+                    "RetryableStatusCodes": [ "UNAVAILABLE" ]
+                }
+            }]
+        }`
+)
+
 func main() {
 	creds, err := credentials.NewClientTLSFromFile("certs/server.crt", "localhost")
 	if err != nil {
 		panic(err)
 	}
-	cc, err := grpc.Dial("localhost:8080", grpc.WithTransportCredentials(creds))
+	cc, err := grpc.Dial(
+		addr,
+		grpc.WithTransportCredentials(creds),
+		grpc.WithDefaultServiceConfig(retryPolicy),
+	)
 
 	if err != nil {
 		panic(err)
