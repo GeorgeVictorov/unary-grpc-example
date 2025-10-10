@@ -16,6 +16,8 @@ import (
 
 const ERROR_RATE = 0.3
 
+var addr = "localhost:8080"
+
 type server struct{}
 
 func (s server) Greet(ctx context.Context, req *greetpb.GreetRequest) (*greetpb.GreetResponse, error) {
@@ -48,7 +50,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	listener, err := net.Listen("tcp", "localhost:8080")
+	listener, err := net.Listen("tcp", addr)
 
 	if err != nil {
 		panic(err)
