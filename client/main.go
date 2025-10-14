@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"sync"
 
 	"github.com/GeorgeVictorov/unary-grpc-example/client/protofiles/greetpb"
 	"google.golang.org/grpc"
@@ -46,8 +47,26 @@ func main() {
 
 	c := greetpb.NewGreetServiceClient(cc)
 
-	getGreeting("George", "us", c)
-	getGreeting("Eugene", "mx", c)
+	var wg sync.WaitGroup
+
+	users := []struct {
+		name        string
+		countryCode string
+	}{
+		{"George", "us"},
+		{"Eugene", "mx"},
+	}
+
+	for _, u := range users {
+		wg.Add(1)
+		go func(name, code string) {
+			defer wg.Done()
+			getGreeting(name, code, c)
+		}(u.name, u.countryCode)
+	}
+
+	wg.Wait()
+
 }
 
 func getGreeting(name string, countryCode string, c greetpb.GreetServiceClient) {
