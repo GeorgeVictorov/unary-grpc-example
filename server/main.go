@@ -18,7 +18,9 @@ const ERROR_RATE = 0.3
 
 var addr = "localhost:8080"
 
-type server struct{}
+type server struct {
+	greetpb.UnimplementedGreetServiceServer
+}
 
 func (s server) Greet(ctx context.Context, req *greetpb.GreetRequest) (*greetpb.GreetResponse, error) {
 	log.Printf("[+] Received request: user=%s, country=%s", req.UserName, req.CountryCode)
